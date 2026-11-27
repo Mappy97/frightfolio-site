@@ -58,22 +58,26 @@
   var REFERRER = false;
   var NOTE = "This page reads the name from the link in your browser and sends nothing anywhere.";
   var NOTE_NAMED = NOTE + " Tapping an install button copies @NAME so the app can offer it.";
+  var PATTERN = /^[A-Za-z0-9_]{3,20}$/;
+  var UPPER = false;
+  var COPY = true;
   var current = null;
   function show() {
     var name = decodeURIComponent(location.hash.slice(1)).replace(/^@/, "");
-    var valid = /^[A-Za-z0-9_]{3,20}$/.test(name);
+    if (UPPER) name = name.toUpperCase().replace(/[\s-]/g, "");
+    var valid = PATTERN.test(name);
     current = valid ? name : null;
     document.getElementById("headline").textContent = valid ? NAMED.replace("{name}", name) : UNNAMED;
     var open = document.getElementById("open");
     open.hidden = !valid;
     open.href = valid ? "frightfolio://" + KIND + "/" + name : "frightfolio://" + KIND + "/";
     document.getElementById("play").href = valid && REFERRER ? PLAY + "&referrer=" + encodeURIComponent("invite=" + name) : PLAY;
-    document.getElementById("note").textContent = valid ? NOTE_NAMED.replace("@NAME", "@" + name) : NOTE;
+    document.getElementById("note").textContent = valid && COPY ? NOTE_NAMED.replace("@NAME", "@" + name) : NOTE;
   }
   // On an install tap, inside the tap, offer the name to the clipboard so the app's own Paste
   // button can pick it up. Nothing else is stored, and a refusal changes nothing.
   function copyName() {
-    if (!current) return;
+    if (!current || !COPY) return;
     try { navigator.clipboard.writeText("@" + current).catch(function () {}); } catch (e) {}
   }
   document.getElementById("appstore").addEventListener("click", copyName);

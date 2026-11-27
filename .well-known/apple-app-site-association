@@ -17,6 +17,10 @@
           {
             "/": "/t/*",
             "comment": "A taste comparison link, frightfolio.app/t/#username"
+          },
+          {
+            "/": "/d/*",
+            "comment": "A Fright Draft invite link, frightfolio.app/d/#CODE"
           }
         ]
       }
